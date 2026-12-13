@@ -8,16 +8,6 @@ on:
         required: true
 
 jobs:
-  check-version:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Validate version input
-        run: |
-          if [[ ! "${{ github.event.inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[a-zA-Z]+[0-9]*)?$ ]]; then
-            echo "❌ Invalid version format. Expected format: M.m.t[.ext]"
-            exit 1
-          fi
-
   test-package:
     timeout-minutes: 20
     runs-on: ubuntu-latest
@@ -66,7 +56,7 @@ jobs:
       - name: Checks if package is already on Pypi
         id: check-version
         run: |
-          if curl https://pypi.org/simple/taipy-${{ matrix.package }} | grep -o ">taipy-${{ matrix.package }}-${{ github.event.inputs.version }}\.tar\.gz<"; then
+          if curl https://pypi.org/simple/taipy-${{ matrix.package }} | grep -o ">taipy_${{ matrix.package }}-${{ github.event.inputs.version }}\.tar\.gz<"; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
             echo "exists=false" >> $GITHUB_OUTPUT
@@ -76,12 +66,16 @@ jobs:
         if: steps.check-version.outputs.exists == 'false'
         run: |
           gh release download ${{ github.event.inputs.version }}-${{ matrix.package }} --dir dist
+          for f in dist/taipy-*; do mv $f `echo $f|sed -e 's/-/_/'`; done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to PyPI
         if: steps.check-version.outputs.exists == 'false'
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          verbose: true
+
 
   publish-main-package-to-pypi:
     permissions:
@@ -120,7 +114,7 @@ jobs:
     strategy:
       matrix:
         python-versions: ['3.9','3.10', '3.11', '3.12']
-        os: [ubuntu-latest,windows-latest,macos-13]
+        os: [ubuntu-latest,windows-latest,macos-14]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
