@@ -45,6 +45,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Display inputs
+        run: |
+          echo "Target version: ${{ github.event.inputs.target_version }}"
+          echo "Release type: ${{ github.event.inputs.release_type }}"
+          echo "Sub-packages location: ${{ github.event.inputs.sub_packages_location }}"
+
       - name: Validate target version
         run: |
           version="${{ github.event.inputs.target_version }}"
@@ -84,7 +90,7 @@ jobs:
           python-version: 3.9
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Extract commit hash
         id: extract_hash
@@ -185,7 +191,7 @@ jobs:
           python-version: 3.9
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Extract commit hash
         id: extract_hash

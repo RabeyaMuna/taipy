@@ -23,8 +23,8 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        node-version: [20.x]
-        os: [ubuntu-latest, windows-latest, macos-13]
+        node-version: [22.x]
+        os: [ubuntu-latest, windows-latest, macos-14]
     runs-on: ${{ matrix.os }}
 
     defaults:
@@ -78,7 +78,6 @@ jobs:
           threshold: "80"
           working-directory: "./frontend/taipy-gui"
           skip-step: install
-          annotations: failed-tests
           # use if you want to avoid errors on the base branch coverage (ie no coverage and no comparison but as it fails anyway as it uses npm install)
           # base-coverage-file: ./report.json
 
@@ -86,8 +85,8 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        node-version: [20.x]
-        os: [ubuntu-latest, windows-latest, macos-13]
+        node-version: [22.x]
+        os: [ubuntu-latest, windows-latest, macos-14]
     runs-on: ${{ matrix.os }}
 
     defaults:
