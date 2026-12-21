@@ -100,7 +100,9 @@ jobs:
   coverage:
     needs: linter
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now 26.04, which the code-date playwright cannot install browsers on;
+    # use 24.04 like the other test jobs on this branch
+    runs-on: ubuntu-24.04
 
     env:
       BASE_BRANCH: ${{ github.event.repository.default_branch }}
@@ -113,6 +115,11 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.11'
+
+    # Pipfiles install playwright = "*" (latest); playwright 1.65+ removed playwright._impl._page,
+    # which the GUI e2e tests import. Pin the version that was current at the code's date.
+    - name: Pin playwright to the code's date
+      run: sed -i 's/^playwright = "\*"/playwright = "==1.52.0"/' Pipfile tools/packages/pipfiles/Pipfile*.max
 
     - name: Install dependencies
       id: install-dependencies
@@ -166,6 +173,11 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
+
+    # Pipfiles install playwright = "*" (latest); playwright 1.65+ removed playwright._impl._page,
+    # which the GUI e2e tests import. Pin the version that was current at the code's date.
+    - name: Pin playwright to the code's date
+      run: sed -i 's/^playwright = "\*"/playwright = "==1.52.0"/' Pipfile tools/packages/pipfiles/Pipfile*.max
 
     - name: Install dependencies
       id: install-dependencies
